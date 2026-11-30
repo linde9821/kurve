@@ -1,0 +1,29 @@
+# Git
+.git
+.gitignore
+.github/
+
+# Build output / dependencies (rebuilt inside the image)
+node_modules/
+dist/
+
+# Documentation
+README.md
+LICENSE.txt
+
+# Apache config (not used by nginx)
+.htaccess
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

@@ -1,0 +1,7 @@
+services:
+  kurve:
+    build: .
+    container_name: kurve
+    ports:
+      - "${WEB_PORT:-8081}:80"
+    restart: unless-stopped

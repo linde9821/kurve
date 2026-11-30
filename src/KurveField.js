@@ -30,6 +30,7 @@ Kurve.Field = {
     pixiApp: null,
     pixiCurves: null,
     pixiDebug: null,
+    pixiEffects: null,
     
     width: null,
     height: null,
@@ -67,7 +68,6 @@ Kurve.Field = {
     },
 
     initPixi: function() {
-        PIXI.utils.skipHello();
         this.pixiApp = new PIXI.Application({
             view: this.canvas,
             resizeTo: this.canvas.parentElement,
@@ -79,10 +79,12 @@ Kurve.Field = {
         this.pixiCurves = new PIXI.Graphics();
         this.pixiField = new PIXI.Graphics();
         this.pixiDebug = new PIXI.Graphics();
+        this.pixiEffects = new PIXI.Container();
 
         this.pixiApp.stage.addChild(this.pixiCurves);
         this.pixiApp.stage.addChild(this.pixiField);
         this.pixiApp.stage.addChild(this.pixiDebug);
+        this.pixiApp.stage.addChild(this.pixiEffects);
     },
     
     initField: function() {
@@ -121,9 +123,83 @@ Kurve.Field = {
     drawField: function() {
         var borderColor = u.stringToHex(Kurve.Theming.getThemedValue('field', 'borderColor'));
 
+        var stripeColor = Kurve.Theming.getThemedValue('field', 'borderStripeColor');
+
         this.pixiField.clear();
-        this.pixiField.lineStyle(2, borderColor);
-        this.pixiField.drawRect(0, 0, this.width, this.height);
+
+        if ( stripeColor === undefined ) {
+            this.pixiField.lineStyle(2, borderColor);
+            this.pixiField.drawRect(0, 0, this.width, this.height);
+        } else {
+            this.drawStripedBorder(borderColor, u.stringToHex(stripeColor));
+        }
+    },
+
+    // Candy-cane style border: the rectangle outline split into alternately colored stripes.
+    drawStripedBorder: function(colorA, colorB) {
+        var stripeLength = 14;
+        var lineWidth = 6; // half of it lies outside the canvas
+        var corners = [[0, 0], [this.width, 0], [this.width, this.height], [0, this.height], [0, 0]];
+        var stripeIndex = 0;
+
+        for ( var i = 0; i < corners.length - 1; i++ ) {
+            var fromX = corners[i][0], fromY = corners[i][1];
+            var toX = corners[i + 1][0], toY = corners[i + 1][1];
+            var edgeLength = Math.abs(toX - fromX) + Math.abs(toY - fromY);
+
+            for ( var offset = 0; offset < edgeLength; offset += stripeLength ) {
+                var start = offset / edgeLength;
+                var end = Math.min(offset + stripeLength, edgeLength) / edgeLength;
+
+                this.pixiField.lineStyle(lineWidth, stripeIndex++ % 2 === 0 ? colorA : colorB);
+                this.pixiField.moveTo(fromX + (toX - fromX) * start, fromY + (toY - fromY) * start);
+                this.pixiField.lineTo(fromX + (toX - fromX) * end, fromY + (toY - fromY) * end);
+            }
+        }
+    },
+
+    // Purely decorative burst of symbols that drift outwards and fade. Only for themes that define crashParticles.
+    spawnCrashParticles: function(positionX, positionY) {
+        var symbols = Kurve.Theming.getThemedValue('crashParticles', 'symbols');
+        var colors = Kurve.Theming.getThemedValue('crashParticles', 'colors');
+        var particleCount = 10;
+        var lifetimeInFrames = 60;
+
+        if ( symbols === undefined || this.pixiApp === null ) return;
+
+        for ( var i = 0; i < particleCount; i++ ) {
+            var particle = new PIXI.Text(symbols[Math.floor(Math.random() * symbols.length)], {
+                fontSize: 10 + Math.random() * 10,
+                fill: colors[Math.floor(Math.random() * colors.length)],
+            });
+            var angle = 2 * Math.PI * i / particleCount + Math.random() * 0.5;
+            var speed = 1 + Math.random() * 2;
+
+            particle.anchor.set(0.5);
+            particle.position.set(positionX, positionY);
+            particle.velocityX = Math.cos(angle) * speed;
+            particle.velocityY = Math.sin(angle) * speed;
+            particle.age = 0;
+
+            this.pixiEffects.addChild(particle);
+        }
+
+        if ( this.particleTicker ) return;
+
+        this.particleTicker = function(delta) {
+            this.pixiEffects.children.slice().forEach(function(particle) {
+                particle.age += delta;
+                particle.x += particle.velocityX * delta;
+                particle.y += particle.velocityY * delta;
+                particle.velocityY += 0.03 * delta; // snow drifts down a little
+                particle.rotation += 0.05 * delta;
+                particle.alpha = Math.max(0, 1 - particle.age / lifetimeInFrames);
+
+                if ( particle.age >= lifetimeInFrames ) particle.destroy();
+            });
+        }.bind(this);
+
+        this.pixiApp.ticker.add(this.particleTicker);
     },
 
     drawLine: function(type, fromPointX, fromPointY, toPointX, toPointY, color, curve) {

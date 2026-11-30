@@ -1,3 +1,5 @@
+@use 'variables' as *;
+
 @mixin transform($transformation) {
   -webkit-transform: $transformation;
   -moz-transform: $transformation;
@@ -30,4 +32,26 @@
   100% {
     @include transform(none);
   }
+}
+
+// A string of fairy lights along the top edge of an element; the colors chase along the wire.
+@mixin fairy-lights {
+    $spacing: 30px;
+
+    background-image:
+        radial-gradient(circle at 15px 14px, $christmas-theme-red 4px, rgba($christmas-theme-red, 0.35) 5px, transparent 9px),
+        radial-gradient(circle at 45px 14px, #FFD56B 4px, rgba(#FFD56B, 0.35) 5px, transparent 9px),
+        radial-gradient(circle at 75px 14px, $christmas-theme-green 4px, rgba($christmas-theme-green, 0.35) 5px, transparent 9px),
+        radial-gradient(circle at 105px 14px, $christmas-theme-blue 4px, rgba($christmas-theme-blue, 0.35) 5px, transparent 9px),
+        linear-gradient(to bottom, transparent 8px, #4A6B5D 8px, #4A6B5D 9px, transparent 9px);
+    background-size: 4 * $spacing 24px;
+    background-repeat: repeat-x;
+    background-position: 0 0;
+    animation: fairy-lights-chase 2.4s steps(4) infinite;
+}
+
+@keyframes fairy-lights-chase {
+    to {
+        background-position: 120px 0;
+    }
 }

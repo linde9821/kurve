@@ -93,6 +93,7 @@ Kurve.Sound = {
         }
 
         this.initSuperpowerSounds();
+        this.initPlayerSounds();
         this.preloadAudio();
 
         if (Kurve.Storage.has('kurve.sound.muted', 'sessionStorage')) {
@@ -118,6 +119,24 @@ Kurve.Sound = {
                 }
             }.bind(this));
         }
+    },
+
+    initPlayerSounds: function() {
+        Kurve.Config.Players.forEach(function(playerConfig) {
+            if ( !playerConfig.loseSound ) return;
+
+            this.audios[this.getLoseSoundKey(playerConfig.name)] = {
+                source: playerConfig.loseSound
+            };
+        }.bind(this));
+    },
+
+    getLoseSoundKey: function(playerName) {
+        return 'player-lose-' + playerName;
+    },
+
+    hasAudio: function(soundKey) {
+        return this.audios[soundKey] !== undefined;
     },
 
     preloadAudio: function() {
