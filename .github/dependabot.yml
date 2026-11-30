@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      build-tooling:
+        dependency-type: "development"
+    ignore:
+      # pixi.js 8 is a breaking rewrite (async init, new Graphics API); migrate manually
+      - dependency-name: "pixi.js"
+        update-types: ["version-update:semver-major"]
