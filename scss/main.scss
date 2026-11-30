@@ -1,6 +1,6 @@
-@import 'reset';
-@import 'variables';
-@import 'mixins';
+@use 'reset' as *;
+@use 'variables' as *;
+@use 'mixins' as *;
 
 body {
     color: #3F3E37;

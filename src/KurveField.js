@@ -67,7 +67,6 @@ Kurve.Field = {
     },
 
     initPixi: function() {
-        PIXI.utils.skipHello();
         this.pixiApp = new PIXI.Application({
             view: this.canvas,
             resizeTo: this.canvas.parentElement,

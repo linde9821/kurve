@@ -1,8 +1,7 @@
 var gulp = require('gulp'),
     uglify = require('gulp-uglify'),
-    concat = require('gulp-concat-util'),
-    sass = require('gulp-sass')(require('sass')),
-    sourcemaps = require('gulp-sourcemaps');
+    concat = require('gulp-concat'),
+    sass = require('gulp-sass')(require('sass'));
 
 var kurveSources = [
     './src/window.js',
@@ -27,16 +26,14 @@ var kurveSources = [
 ];
 
 var kurveLibs = [
-    './node_modules/pixi.js/dist/browser/pixi.js',
+    './node_modules/pixi.js/dist/pixi.js',
 ];
 
 gulp.task('js', function(done) {
-    gulp.src(kurveLibs.concat(kurveSources))
-        .pipe(sourcemaps.init())
+    gulp.src(kurveLibs.concat(kurveSources), {sourcemaps: true})
         .pipe(uglify({output: { comments: 'some'}}))
-        .pipe(concat('kurve.min.js', {sep: ''}))
-        .pipe(sourcemaps.write('.'))
-        .pipe(gulp.dest('./dist/js/'))
+        .pipe(concat('kurve.min.js', {newLine: ''}))
+        .pipe(gulp.dest('./dist/js/', {sourcemaps: '.'}))
         .on('end', done);
 });
 
@@ -48,11 +45,11 @@ gulp.task('sass', function(done) {
 });
 
 gulp.task('images', function () {
-    return gulp.src('./images/*').pipe(gulp.dest('./dist/images'));
+    return gulp.src('./images/*', {encoding: false}).pipe(gulp.dest('./dist/images'));
 });
 
 gulp.task('sound', function () {
-    return gulp.src('./sound/**/*').pipe(gulp.dest('./dist/sound'));
+    return gulp.src('./sound/**/*', {encoding: false}).pipe(gulp.dest('./dist/sound'));
 });
 
 gulp.task('build', gulp.series('js', 'sass', 'images', 'sound'));
