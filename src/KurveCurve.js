@@ -214,6 +214,7 @@ Kurve.Curve.prototype.isWithinSelfCollisionTimeout = function(frameId) {
 Kurve.Curve.prototype.die = function() {
     this.getPlayer().getSuperpower().getAudioPlayer().pause('all', {reset: true});
     this.getAudioPlayer().play('curve-crashed', {reset: true});
+    this.getField().spawnCrashParticles(this.getPositionX(), this.getPositionY());
     this.getGame().notifyDeath(this);
 };
 

@@ -273,7 +273,7 @@ Kurve.Game = {
     initDeathMatch: function(winners) {
         this.deathMatch = true;
         this.Audio.initDeathMatch();
-        Kurve.Lightbox.show('<div class="deathmatch"><h1>' + Kurve.Config.Messages.deathMatch + '</h1></div>');
+        Kurve.Lightbox.show('<div class="deathmatch"><h1>' + Kurve.Theming.getMessage('deathMatch') + '</h1></div>');
 
         var winnerCurves = [];
         this.curves.forEach(function(curve) {
@@ -318,7 +318,7 @@ Kurve.Game = {
     },
 
     getWinMessage: function(winner) {
-        var messages = Kurve.Config.Messages.win;
+        var messages = Kurve.Theming.getMessage('win');
         var loser = this.getLoser(winner);
 
         return messages[Math.floor(Math.random() * messages.length)]

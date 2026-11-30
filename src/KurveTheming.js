@@ -43,12 +43,40 @@ Kurve.Theming = {
 
         u.addClass(this.currentTheme + '-theme', 'app');
         this.updateButtonText();
+        this.initChristmasCountdown();
     },
 
     getThemedValue: function(section, value) {
-        if (Kurve.Config['Theming'][this.currentTheme] !== undefined) {
-            return Kurve.Config['Theming'][this.currentTheme][section][value];
+        var theme = Kurve.Config['Theming'][this.currentTheme];
+
+        if ( theme === undefined || theme[section] === undefined ) return undefined;
+
+        return theme[section][value];
+    },
+
+    // A text from Kurve.Config.Messages, unless the current theme brings its own.
+    getMessage: function(key) {
+        var themedMessage = this.getThemedValue('messages', key);
+
+        return themedMessage !== undefined ? themedMessage : Kurve.Config.Messages[key];
+    },
+
+    initChristmasCountdown: function() {
+        var element = document.getElementById('christmas-countdown');
+        var today = new Date();
+        var todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        var christmasEve = new Date(today.getFullYear(), 11, 24);
+
+        if ( today.getMonth() === 11 && today.getDate() >= 24 && today.getDate() <= 26 ) {
+            element.innerText = 'Frohe Weihnachten! 🎅';
+            return;
         }
+
+        if ( todayMidnight > christmasEve ) christmasEve.setFullYear(christmasEve.getFullYear() + 1);
+
+        var days = Math.round((christmasEve - todayMidnight) / 86400000);
+
+        element.innerText = days === 1 ? 'Morgen ist Heiligabend! 🎅' : 'Noch ' + days + ' Tage bis Heiligabend 🎅';
     },
 
     getThemeIndex: function(themeName) {

@@ -166,12 +166,39 @@ Kurve.Config = {
             field: {
                 backgroundColor: '#102A22',
                 defaultColor: '#F4F1E8',
-                borderColor: '#D9B44A',
+                borderColor: '#F4F1E8',
+                // Candy-cane border: alternating stripes of borderColor and borderStripeColor
+                borderStripeColor: '#E8242F',
                 deathMatchColor: '#F4F1E8',
             },
             player: {
                 superpowerColor: '#3E5F52',
-            }
+            },
+            // A little burst of snowflakes and stars where a curve crashes
+            crashParticles: {
+                symbols: ['❄', '❅', '✦', '★'],
+                colors: ['#F4F1E8', '#F4F1E8', '#FFD56B'],
+            },
+            // Replace the entries of Kurve.Config.Messages while this theme is active
+            messages: {
+                deathMatch: 'BESCHERUNG! 🎁',
+                win: [
+                    '{winner} gewinnt! {loser} packt dieses Jahr alle Geschenke ein. 🎁',
+                    'Ho ho ho! {winner} ist Chef-Rentier, {loser} zieht den Schlitten. 🦌',
+                    '{loser} backt die nächste Ladung Plätzchen. {winner} probiert. 🍪',
+                    'Lieb oder unartig? {winner}: lieb. {loser}: eindeutig unartig. 😇',
+                    '{loser} holt den Glühwein. Das ist Weihnachtsgesetz. 🍷',
+                    '{winner} gewinnt! {loser} hört jetzt "Last Christmas". Auf Repeat.',
+                    '{loser} ist in den Weihnachtsbaum gefahren. Schon wieder. 🎄',
+                    '{winner} gewinnt das Hasen-Wichteln! 🐰🎁',
+                    'Ein Weihnachtswunder: {winner} gewinnt! {loser} glaubt nicht an Wunder.',
+                    '{loser} darf im Januar den Baum abschmücken. Allein.',
+                    '{winner} kriegt die Geschenke, {loser} die Rute. Tut uns leid.',
+                    '{loser} wartet jetzt unter dem Mistelzweig auf {winner}. 💋',
+                    'Oh du fröhliche... für {winner}. {loser} eher so: Oh Tannenbaum.',
+                    '{winner} gewinnt! {loser} schreibt dem Weihnachtsmann eine Beschwerde. ✉️',
+                ],
+            },
         }
     }
 

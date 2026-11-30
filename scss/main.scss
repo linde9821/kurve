@@ -700,8 +700,45 @@ body.christmas-theme {
         content: ' 🎄';
     }
 
+    #menu-intro {
+        @include fairy-lights;
+        padding-top: 38px;
+    }
+
+    #content-right {
+        @include fairy-lights;
+        padding-top: 44px;
+    }
+
+    #christmas-countdown {
+        display: block;
+        color: $christmas-theme-gold;
+        opacity: 1;
+        font-size: 16px;
+    }
+
     #lightbox-content {
         border: 2px solid $christmas-theme-gold;
+
+        h1::before {
+            content: '🎁 ';
+        }
+    }
+
+    // Snowy fir-tree skyline along the bottom, behind the field
+    &::after {
+        content: '';
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 120px;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.8;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='%231C4535'%3E%3Cpolygon points='40,18 66,62 54,62 80,120 0,120 26,62 14,62'/%3E%3Cpolygon points='150,46 170,80 161,80 182,120 118,120 139,80 130,80'/%3E%3Cpolygon points='210,62 226,90 219,90 236,120 184,120 201,90 194,90'/%3E%3C/g%3E%3Cg fill='%23F4F1E8' opacity='0.55'%3E%3Cpolygon points='40,18 49,33 31,33'/%3E%3Cpolygon points='150,46 157,58 143,58'/%3E%3Cpolygon points='210,62 215,71 205,71'/%3E%3C/g%3E%3C/svg%3E");
+        background-repeat: repeat-x;
+        background-position: left bottom;
     }
 
     // Gently falling snow behind the field (the canvas is transparent)
@@ -724,6 +761,10 @@ body.christmas-theme {
     }
 }
 
+#christmas-countdown {
+    display: none;
+}
+
 @keyframes christmas-snow {
     from {
         background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
@@ -734,7 +775,9 @@ body.christmas-theme {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    body.christmas-theme::before {
+    body.christmas-theme::before,
+    body.christmas-theme #menu-intro,
+    body.christmas-theme #content-right {
         animation: none;
     }
 }
