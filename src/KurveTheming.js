@@ -27,20 +27,22 @@
 Kurve.Theming = {
     currentTheme: 'dark',
 
+    // The theme button cycles through these in order. The label is shown while that theme is active.
+    themes: [
+        { name: 'default',   label: 'Lights on' },
+        { name: 'dark',      label: 'Lights off' },
+        { name: 'christmas', label: 'Weihnachten 🎄' },
+    ],
+
     init: function() {
-        if (Kurve.Storage.has('kurve.theme')) {
+        if (Kurve.Storage.has('kurve.theme') && this.getThemeIndex(Kurve.Storage.get('kurve.theme')) !== -1) {
             this.currentTheme = Kurve.Storage.get('kurve.theme');
         } else {
             Kurve.Storage.set('kurve.theme', this.currentTheme);
         }
 
-        if (this.currentTheme === 'default') {
-            document.getElementById('change-theme').innerText = 'Lights on';
-        } else {
-            document.getElementById('change-theme').innerText = 'Lights off';
-        }
-
         u.addClass(this.currentTheme + '-theme', 'app');
+        this.updateButtonText();
     },
 
     getThemedValue: function(section, value) {
@@ -49,21 +51,26 @@ Kurve.Theming = {
         }
     },
 
+    getThemeIndex: function(themeName) {
+        return this.themes.map(function(theme) { return theme.name; }).indexOf(themeName);
+    },
+
     changeTheme: function(theme) {
         u.removeClass(this.currentTheme + '-theme', 'app');
         u.addClass(theme + '-theme', 'app');
 
         this.currentTheme = theme;
         Kurve.Storage.set('kurve.theme', this.currentTheme);
+        this.updateButtonText();
     },
 
     toggleTheme: function() {
-        if (this.currentTheme === 'default') {
-            this.changeTheme('dark');
-            document.getElementById('change-theme').innerText = 'Lights off';
-        } else {
-            this.changeTheme('default');
-            document.getElementById('change-theme').innerText = 'Lights on';
-        }
+        var nextIndex = (this.getThemeIndex(this.currentTheme) + 1) % this.themes.length;
+
+        this.changeTheme(this.themes[nextIndex].name);
+    },
+
+    updateButtonText: function() {
+        document.getElementById('change-theme').innerText = this.themes[this.getThemeIndex(this.currentTheme)].label;
     },
 };

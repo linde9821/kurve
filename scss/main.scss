@@ -521,83 +521,85 @@ p {
     100% { color: #FFF; background: #3F3E37; }
 }
 
-body.dark-theme {
-    color: #DDD;
-    background-color: #222;
+// Shared styles for dark-background themes (dark, christmas).
+@mixin dark-ui($bg, $text, $panel, $panel-hover, $muted, $subtle, $circle, $overlay,
+                $red, $green, $blue, $orange, $purple, $pink) {
+    color: $text;
+    background-color: $bg;
 
     a {
-        color: #DDD;
+        color: $text;
     }
 
     .superpowerCircle {
-        border-color: $dark-theme-superpower-circle-color;
+        border-color: $circle;
     }
 
     .superpower-label {
-        color: $dark-theme-superpower-circle-color;
+        color: $circle;
     }
 
     .red.active {
-        color: $dark-theme-red;
+        color: $red;
     }
     .superpowerCircle.red {
         border-color: $default-theme-red;
     }
 
     .green.active {
-        color: $dark-theme-green;
+        color: $green;
     }
     .superpowerCircle.green {
-        border: 2px solid $dark-theme-green;
+        border: 2px solid $green;
     }
 
     .blue.active {
-        color: $dark-theme-blue;
+        color: $blue;
     }
     .superpowerCircle.blue {
-        border: 2px solid $dark-theme-blue;
+        border: 2px solid $blue;
     }
 
     .orange.active {
-        color: $dark-theme-orange;
+        color: $orange;
     }
     .superpowerCircle.orange {
-        border: 2px solid $dark-theme-orange;
+        border: 2px solid $orange;
     }
 
     .purple.active {
-        color: $dark-theme-purple;
+        color: $purple;
     }
     .superpowerCircle.purple {
-        border: 2px solid $dark-theme-purple;
+        border: 2px solid $purple;
     }
 
     .pink.active {
-        color: $dark-theme-pink;
+        color: $pink;
     }
     .superpowerCircle.pink {
-        border: 2px solid $dark-theme-pink;
+        border: 2px solid $pink;
     }
 
     .button {
-        background: #222;
-        color: #DDD;
+        background: $bg;
+        color: $text;
     }
 
     .button:hover {
-        background: #444;
+        background: $panel-hover;
     }
 
     .light {
-        background-color: #333;
+        background-color: $panel;
     }
 
     .inactive {
-        color: #969696;
+        color: $muted;
     }
 
     #menu-players .head div {
-        background: #444;
+        background: $panel-hover;
     }
 
     #menu-players-list .title,
@@ -605,29 +607,29 @@ body.dark-theme {
     #menu-players-list .key.right,
     #menu-players-list .superpower .key,
     #menu-players-list .superpower .superpowerType {
-        border-bottom: 1px solid #444;
+        border-bottom: 1px solid $panel-hover;
     }
 
     #lightbox-overlay {
-        background: rgba(0, 0, 0, 0.7);
+        background: $overlay;
     }
 
     #lightbox-content {
-        background: #333;
-        color: #888;
+        background: $panel;
+        color: $subtle;
     }
 
     #author {
-        color: #888;
+        color: $subtle;
     }
 
     #author a,
     #author a:visited{
-        color: #888;
+        color: $subtle;
     }
 
     #author a:hover{
-        color: #DDD;
+        color: $text;
     }
 
     .key .arrow-left {
@@ -643,41 +645,97 @@ body.dark-theme {
     }
 
     .inactive .key .arrow-left {
-        border-color: transparent #969696 transparent transparent;
+        border-color: transparent $muted transparent transparent;
     }
 
     .inactive .key .arrow-right {
-        border-color: transparent transparent transparent #969696;
+        border-color: transparent transparent transparent $muted;
     }
 
     .inactive .key .arrow-down {
-        border-color: #969696 transparent transparent transparent;
+        border-color: $muted transparent transparent transparent;
     }
 
     #dark-knight {
-        background: #222;
+        background: $bg;
     }
 
 
     @-moz-keyframes blinker {
-        0% { color: #222; background: #DDD; }
-        49% { color: #222; background: #DDD; }
-        50% { color: #DDD; background: #222; }
-        100% { color: #DDD; background: #222; }
+        0% { color: $bg; background: $text; }
+        49% { color: $bg; background: $text; }
+        50% { color: $text; background: $bg; }
+        100% { color: $text; background: $bg; }
     }
 
     @-webkit-keyframes blinker {
-        0% { color: #222; background: #DDD; }
-        49% { color: #222; background: #DDD; }
-        50% { color: #DDD; background: #222; }
-        100% { color: #DDD; background: #222; }
+        0% { color: $bg; background: $text; }
+        49% { color: $bg; background: $text; }
+        50% { color: $text; background: $bg; }
+        100% { color: $text; background: $bg; }
     }
 
     @keyframes blinker {
-        0% { color: #222; background: #DDD; }
-        49% { color: #222; background: #DDD; }
-        50% { color: #DDD; background: #222; }
-        100% { color: #DDD; background: #222; }
+        0% { color: $bg; background: $text; }
+        49% { color: $bg; background: $text; }
+        50% { color: $text; background: $bg; }
+        100% { color: $text; background: $bg; }
+    }
+}
+
+body.dark-theme {
+    @include dark-ui($bg: #222, $text: #DDD, $panel: #333, $panel-hover: #444, $muted: #969696, $subtle: #888,
+        $circle: $dark-theme-superpower-circle-color, $overlay: rgba(0, 0, 0, 0.7),
+        $red: $dark-theme-red, $green: $dark-theme-green, $blue: $dark-theme-blue,
+        $orange: $dark-theme-orange, $purple: $dark-theme-purple, $pink: $dark-theme-pink);
+}
+
+body.christmas-theme {
+    @include dark-ui($bg: $christmas-theme-bg, $text: $christmas-theme-snow, $panel: #1B3A2F, $panel-hover: #24493B,
+        $muted: #8FA89C, $subtle: #A9BFB4, $circle: $christmas-theme-superpower-circle-color, $overlay: rgba(5, 20, 15, 0.8),
+        $red: $christmas-theme-red, $green: $christmas-theme-green, $blue: $christmas-theme-blue,
+        $orange: $christmas-theme-orange, $purple: $christmas-theme-purple, $pink: $christmas-theme-pink);
+
+    #menu-intro h1::after {
+        content: ' 🎄';
+    }
+
+    #lightbox-content {
+        border: 2px solid $christmas-theme-gold;
+    }
+
+    // Gently falling snow behind the field (the canvas is transparent)
+    &::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        opacity: 0.5;
+        background-image:
+            radial-gradient(3px 3px at 20px 40px, $christmas-theme-snow 50%, transparent 51%),
+            radial-gradient(2px 2px at 140px 120px, $christmas-theme-snow 50%, transparent 51%),
+            radial-gradient(3px 3px at 90px 230px, $christmas-theme-snow 50%, transparent 51%),
+            radial-gradient(2px 2px at 260px 60px, $christmas-theme-snow 50%, transparent 51%),
+            radial-gradient(4px 4px at 60px 330px, $christmas-theme-snow 50%, transparent 51%),
+            radial-gradient(4px 4px at 340px 180px, $christmas-theme-snow 50%, transparent 51%);
+        background-size: 200px 300px, 200px 300px, 300px 400px, 300px 400px, 400px 500px, 400px 500px;
+        animation: christmas-snow 30s linear infinite;
+    }
+}
+
+@keyframes christmas-snow {
+    from {
+        background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0;
+    }
+    to {
+        background-position: 0 300px, 0 300px, 0 800px, 0 800px, 0 1500px, 0 1500px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.christmas-theme::before {
+        animation: none;
     }
 }
 

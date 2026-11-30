@@ -67,9 +67,10 @@ Kurve.Config = {
     
     // Players with a name are activated automatically and get one of the PersonalColorPairs.
     // The remaining colors go to the unnamed guest slots.
+    // loseSound (in sound/) is played after the victory jingle when that player loses the game.
     Players: [
-        { name:'Moritz', keyLeft:49,   keyRight:81,   keySuperpower:65  },
-        { name:'Marle',  keyLeft:37,   keyRight:40,   keySuperpower:39  },
+        { name:'Moritz', keyLeft:49,   keyRight:81,   keySuperpower:65, loseSound:'moritz-lose.m4a' },
+        { name:'Marle',  keyLeft:37,   keyRight:40,   keySuperpower:39, loseSound:'marle-lose.m4a'  },
         {                keyLeft:89,   keyRight:88,   keySuperpower:67  },
         {                keyLeft:66,   keyRight:78,   keySuperpower:77  },
         {                keyLeft:76,   keyRight:79,   keySuperpower:80  },
@@ -150,6 +151,26 @@ Kurve.Config = {
             },
             player: {
                 superpowerColor: '#666666',
+            }
+        },
+        // Keep in sync with the $christmas-theme-* variables in scss/_variables.scss
+        christmas: {
+            players: {
+                red: '#FF4B4B',
+                orange: '#FFB43B',
+                green: '#B6F36B',
+                blue: '#5CC8FF',
+                purple: '#C79BFF',
+                pink: '#FF77C8'
+            },
+            field: {
+                backgroundColor: '#102A22',
+                defaultColor: '#F4F1E8',
+                borderColor: '#D9B44A',
+                deathMatchColor: '#F4F1E8',
+            },
+            player: {
+                superpowerColor: '#3E5F52',
             }
         }
     }

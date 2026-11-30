@@ -297,7 +297,7 @@ Kurve.Game = {
     gameOver: function(winner) {
         this.isGameOver = true;
 
-        this.Audio.gameOver();
+        this.Audio.gameOver(this.getLoser(winner));
         Kurve.Piwik.trackPageVariable(4, 'finished_game', 'yes');
         Kurve.Piwik.trackPageView('GameOver');
 
@@ -308,12 +308,18 @@ Kurve.Game = {
         );
     },
 
-    getWinMessage: function(winner) {
-        var messages = Kurve.Config.Messages.win;
+    // The loser is the player with the fewest points.
+    getLoser: function(winner) {
         var losers = this.players.filter(function(player) { return player !== winner; });
-        var loser = losers.reduce(function(lowest, player) {
+
+        return losers.reduce(function(lowest, player) {
             return player.getPoints() < lowest.getPoints() ? player : lowest;
         }, losers[0]);
+    },
+
+    getWinMessage: function(winner) {
+        var messages = Kurve.Config.Messages.win;
+        var loser = this.getLoser(winner);
 
         return messages[Math.floor(Math.random() * messages.length)]
             .replace(/\{winner\}/g, winner.getName())
@@ -412,9 +418,17 @@ Kurve.Game = {
             this.audioPlayer.play('game-deathmatch');
         },
 
-        gameOver: function() {
+        loseSoundDelay: 1300, // just after the victory jingle (~1.2s)
+
+        gameOver: function(loser) {
             this.audioPlayer.pause('all');
             this.audioPlayer.play('game-victory');
+
+            var loseSoundKey = loser ? Kurve.Sound.getLoseSoundKey(loser.getName()) : null;
+
+            if ( loseSoundKey && Kurve.Sound.hasAudio(loseSoundKey) ) {
+                setTimeout(this.audioPlayer.play.bind(this.audioPlayer, loseSoundKey), this.loseSoundDelay);
+            }
         },
 
         setAllCurvesMuted: function(soundKey, muted) {
