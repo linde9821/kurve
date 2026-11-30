@@ -400,6 +400,12 @@ p {
     color: $default-theme-superpower-circle-color;
 }
 
+.superpower-old-label {
+    font-size: 0.6em;
+    opacity: 0.6;
+    white-space: nowrap;
+}
+
 #author {
     position: absolute;
     bottom: 15px;

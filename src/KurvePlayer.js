@@ -60,7 +60,7 @@ Kurve.Player.prototype.renderMenuItem = function() {
                     '<div class="key light">' + this.getKeySuperpowerChar() + '</div>' +
                     '<div class="superpowerType light">' +
                         '<div class="superpowers">' +
-                            '<div id="' + this.getId() + '-superpower">' + this.getSuperpower().getLabel() + '</div>' +
+                            '<div id="' + this.getId() + '-superpower">' + this.getSuperpower().getDisplayLabel() + '</div>' +
                         '</div> ' +
                     '</div> ' +
                 '</div>' +
@@ -75,7 +75,7 @@ Kurve.Player.prototype.renderScoreItem = function() {
                 '<div class="clear"></div>' +
                 '<div class="superpowers">' +
                     this.renderNumberOfSuperPowers() +
-                    '<span class="superpower-label">' + this.getSuperpower().getLabel() + '</span>' +
+                    '<span class="superpower-label">' + this.getSuperpower().getDisplayLabel() + '</span>' +
                 '</div>' +
             '</div>';
 };

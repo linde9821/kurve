@@ -101,6 +101,7 @@ Kurve.Superpowerconfig.hooks = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.RUN_FASTER] = {
     label: 'Möhren-Turbo',
+    oldLabel: 'run faster',
 
     hooks: [Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME],
 
@@ -147,6 +148,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.RUN_FASTER] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.RUN_SLOWER] = {
     label: 'Mümmel-Modus',
+    oldLabel: 'run slower',
 
     hooks: [Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME],
 
@@ -195,6 +197,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.RUN_SLOWER] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.JUMP] = {
     label: 'Hasensprung',
+    oldLabel: 'jump',
 
     hooks: [Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME],
 
@@ -238,6 +241,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.JUMP] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.INVISIBLE] = {
     label: 'Ab in den Bau',
+    oldLabel: 'invisible',
 
     hooks: [
         Kurve.Superpowerconfig.hooks.DRAW_LINE,
@@ -293,6 +297,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.INVISIBLE] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.VERTICAL_BAR] = {
     label: 'Gartenzaun',
+    oldLabel: 'vertical bar',
 
     hooks: [
         Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME
@@ -339,6 +344,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.VERTICAL_BAR] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.CROSS_WALLS] = {
     label: 'Tunnelgräber',
+    oldLabel: 'cross walls',
 
     hooks: [
         Kurve.Superpowerconfig.hooks.IS_COLLIDED
@@ -439,6 +445,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.CROSS_WALLS] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.DARK_KNIGHT] = {
     label: 'Licht aus!',
+    oldLabel: 'dark knight',
 
     hooks: [
         Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME
@@ -489,6 +496,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.DARK_KNIGHT] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.HYDRA] = {
     label: 'Karnickel-Klon',
+    oldLabel: 'hydra',
 
     hooks: [
         Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME
@@ -551,6 +559,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.HYDRA] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.REVERSE] = {
     label: 'Hase & Igel',
+    oldLabel: 'reverse',
     hooks: [Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME],
 
     audios: [
@@ -606,6 +615,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.REVERSE] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.SQUARE_HEAD] = {
     label: 'Haken schlagen',
+    oldLabel: 'square head',
     hooks: [Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME],
 
     audios: [
@@ -676,6 +686,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.SQUARE_HEAD] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.CHUCK_NORRIS] = {
     label: 'Tarnhase',
+    oldLabel: 'chuck norris',
     hooks: [Kurve.Superpowerconfig.hooks.POWER_UP],
     helpers: {
         initCalled: false,
@@ -713,6 +724,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.CHUCK_NORRIS] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.NO_SUPERPOWER] = {
     label: 'Hase ohne Plan',
+    oldLabel: 'no superpower',
     hooks: [Kurve.Superpowerconfig.hooks.POWER_UP],
     audios: [],
     helpers: {},
@@ -727,6 +739,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.NO_SUPERPOWER] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.SHOOT_HOLES] = {
     label: 'Möhrenkanone',
+    oldLabel: 'shoot holes',
     hooks: [Kurve.Superpowerconfig.hooks.DRAW_NEXT_FRAME],
     audios: [
         {
@@ -758,6 +771,7 @@ Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.SHOOT_HOLES] = {
 
 Kurve.Superpowerconfig[Kurve.Superpowerconfig.types.RANDOM] = {
     label: 'Wundertüte',
+    oldLabel: 'random',
     hooks: [],
     audios: [],
     helpers: {},

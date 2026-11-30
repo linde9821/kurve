@@ -64,6 +64,14 @@ Kurve.Superpower.prototype.getLabel = function() {
     return Kurve.Superpowerconfig[this.getType()].label;
 };
 
+Kurve.Superpower.prototype.getDisplayLabel = function() {
+    var oldLabel = Kurve.Superpowerconfig[this.getType()].oldLabel;
+
+    if ( !oldLabel ) return this.getLabel();
+
+    return this.getLabel() + ' <span class="superpower-old-label">(' + oldLabel + ')</span>';
+};
+
 Kurve.Superpower.prototype.usesHook = function(hook) {
     return this.getHooks().indexOf(hook) > -1;
 };
