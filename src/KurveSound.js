@@ -78,6 +78,8 @@ Kurve.Sound = {
         }
     },
     audioPlayers: [],
+    webAudioContext: null,
+    webAudioBuffers: {},
     defaultOptions: {
         loop: false,
         background: false,
@@ -88,12 +90,13 @@ Kurve.Sound = {
     },
 
     init: function() {
-        if (u.isSafari() || u.isIE()) {
+        if (u.isIE()) {
             return; //Sound not supported
         }
 
         this.initSuperpowerSounds();
         this.initPlayerSounds();
+        this.initWebAudio();
         this.preloadAudio();
 
         if (Kurve.Storage.has('kurve.sound.muted', 'sessionStorage')) {
@@ -141,8 +144,66 @@ Kurve.Sound = {
 
     preloadAudio: function() {
         for (var i in this.audios) {
-            new Audio(Kurve.Config.Sound.soundPath + this.audios[i].source);
+            var url = this.getSoundUrl(i);
+
+            if (this.webAudioContext) {
+                this.loadWebAudioBuffer(url);
+            } else {
+                new Audio(url);
+            }
         }
+    },
+
+    getSoundUrl: function(soundKey) {
+        return Kurve.Config.Sound.soundPath + this.audios[soundKey].source;
+    },
+
+    // Safari only allows delayed playback of <audio> elements that were started by a user interaction before,
+    // and starts them with a noticeable lag. Web Audio has to be unlocked only once.
+    initWebAudio: function() {
+        var AudioContext = window.AudioContext || window.webkitAudioContext;
+
+        // Sound files can not be requested when the game is opened directly from the file system
+        if (!u.isSafari() || !AudioContext || window.location.protocol === 'file:') return;
+
+        var context = this.webAudioContext = new AudioContext();
+        var resume = function() {
+            // Safari may interrupt the context again later on, so the listeners are never removed
+            if (context.state !== 'running') context.resume().catch(function() {});
+        };
+
+        ['keydown', 'mousedown', 'click', 'touchend'].forEach(function(eventName) {
+            window.addEventListener(eventName, resume, true);
+        });
+    },
+
+    loadWebAudioBuffer: function(url) {
+        if (this.webAudioBuffers[url] === undefined) {
+            var context = this.webAudioContext;
+
+            this.webAudioBuffers[url] = fetch(url).then(function(response) {
+                if (!response.ok) throw new Error('Could not load sound ' + url);
+
+                return response.arrayBuffer();
+            }).then(function(data) {
+                return new Promise(function(resolve, reject) {
+                    // Older Safari versions only support the callback syntax
+                    context.decodeAudioData(data, resolve, reject);
+                });
+            });
+
+            this.webAudioBuffers[url].catch(function(e) {
+                console.warn(e);
+            });
+        }
+
+        return this.webAudioBuffers[url];
+    },
+
+    createAudio: function(soundKey) {
+        var url = this.getSoundUrl(soundKey);
+
+        return this.webAudioContext ? new Kurve.WebAudio(this.webAudioContext, this.loadWebAudioBuffer(url)) : new Audio(url);
     },
 
     registerUserInteractionListener: function(callback) {
@@ -162,7 +223,7 @@ Kurve.Sound = {
     },
 
     getAudioPlayer: function() {
-        if (u.isSafari() || u.isIE()) {
+        if (u.isIE()) {
             // Sound not supported, return stub player
             return this.getStubAudioPlayer();
         }
@@ -232,7 +293,7 @@ Kurve.AudioPlayer.prototype.play = function(soundKey, options) {
     if ( Kurve.Sound.muted && !audioOptions['background'] ) return;
 
     if ( this.activeAudioMap[soundKey] === undefined ) {
-        this.activeAudioMap[soundKey] = new Audio(Kurve.Config.Sound.soundPath + this.audios[soundKey].source);
+        this.activeAudioMap[soundKey] = Kurve.Sound.createAudio(soundKey);
     }
 
     var audio = this.activeAudioMap[soundKey];
@@ -247,7 +308,7 @@ Kurve.AudioPlayer.prototype.play = function(soundKey, options) {
         }
     };
 
-    if (audio.loop) {
+    if (audio.loop && !audio.hasGaplessLoop) {
         //See https://stackoverflow.com/questions/7330023/gapless-looping-audio-html5
         audio.addEventListener('timeupdate', function() {
             if (this.currentTime > this.duration - restartBuffer) {
@@ -333,4 +394,115 @@ Kurve.AudioPlayer.prototype.setMuted = function(soundKey, muted) {
     } else if ( this.activeAudioMap[soundKey] !== undefined ) {
         this.activeAudioMap[soundKey].muted = muted;
     }
+};
+
+/**
+ * Implements the subset of the HTMLAudioElement interface used by Kurve.AudioPlayer based on the Web Audio API.
+ */
+Kurve.WebAudio = function(context, bufferPromise) {
+    this.context = context;
+    this.bufferPromise = bufferPromise;
+    this.gainNode = context.createGain();
+    this.gainNode.connect(context.destination);
+
+    this.hasGaplessLoop = true;
+    this.loop = false;
+    this.onended = null;
+
+    this._buffer = null;
+    this._source = null;
+    this._playing = false;
+    this._offset = 0;
+    this._startTime = 0;
+    this._volume = 1;
+    this._muted = false;
+};
+
+Object.defineProperties(Kurve.WebAudio.prototype, {
+    volume: {
+        get: function() { return this._volume; },
+        set: function(volume) {
+            this._volume = volume;
+            this._updateGain();
+        }
+    },
+    muted: {
+        get: function() { return this._muted; },
+        set: function(muted) {
+            this._muted = muted;
+            this._updateGain();
+        }
+    },
+    currentTime: {
+        get: function() {
+            if (!this._source) return this._offset;
+
+            var time = this._offset + this.context.currentTime - this._startTime;
+
+            return this.loop ? time % this._buffer.duration : Math.min(time, this._buffer.duration);
+        },
+        set: function(time) {
+            var wasStarted = this._source !== null;
+
+            this._stopSource();
+            this._offset = time;
+
+            if (wasStarted) this._startSource();
+        }
+    }
+});
+
+Kurve.WebAudio.prototype.play = function() {
+    if (this._playing) return Promise.resolve();
+
+    this._playing = true;
+
+    return this.bufferPromise.then(function(buffer) {
+        this._buffer = buffer;
+
+        // Might have been paused or already started while the sound was loading
+        if (this._playing && !this._source) this._startSource();
+    }.bind(this));
+};
+
+Kurve.WebAudio.prototype.pause = function() {
+    var time = this.currentTime;
+
+    this._playing = false;
+    this._stopSource();
+    this._offset = time;
+};
+
+Kurve.WebAudio.prototype._startSource = function() {
+    var source = this.context.createBufferSource();
+
+    source.buffer = this._buffer;
+    source.loop = this.loop;
+    source.connect(this.gainNode);
+    source.onended = function() {
+        if (this._source !== source) return;
+
+        this._stopSource();
+        this._playing = false;
+        this._offset = 0; // like <audio>, an ended sound is played from the start again
+
+        if (typeof this.onended === 'function') this.onended();
+    }.bind(this);
+
+    this._source = source;
+    this._startTime = this.context.currentTime;
+    source.start(0, this._offset);
+};
+
+Kurve.WebAudio.prototype._stopSource = function() {
+    if (!this._source) return;
+
+    this._source.onended = null;
+    this._source.stop();
+    this._source.disconnect();
+    this._source = null;
+};
+
+Kurve.WebAudio.prototype._updateGain = function() {
+    this.gainNode.gain.value = this._muted ? 0 : this._volume;
 };
